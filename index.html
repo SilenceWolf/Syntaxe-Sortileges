@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<!--
+  © 2026 Louis Guillory (Silence Wolf) — Tous droits réservés
+  Licence : Propriétaire — voir fichier LICENSE
+-->
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Syntaxe & Sortilèges — brouillon Java</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2315122B'/%3E%3Ctext x='16' y='23' font-size='18' text-anchor='middle' fill='%23C99A2E' font-family='serif'%3E%E2%9C%A6%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="entete">
+    <a class="marque" href="#/">✦ Syntaxe &amp; Sortilèges</a>
+    <span class="badge-brouillon" title="Prototype jetable : tout peut changer">brouillon</span>
+    <nav class="entete-droite">
+      <span id="grains" class="grains" title="Grains de Kopi gagnés"></span>
+      <a id="lien-profil" href="#/profil">Profil</a>
+    </nav>
+  </header>
+
+  <main id="app" tabindex="-1"></main>
+
+  <!-- CheerpJ écrit la sortie de System.out et System.err dans l'élément #console.
+       Il est déplacé dans l'exercice en cours au moment de l'exécution.
+       La réserve est hors de l'écran mais pas masquée (display:none) : une fenêtre Swing
+       encore ouverte dans un écran masqué bloque CheerpJ. -->
+  <div id="reserve-java" class="reserve-java" aria-hidden="true">
+    <pre id="console" class="console" aria-live="polite"></pre>
+    <div id="ecran-java" class="ecran-java"></div>
+  </div>
+
+  <footer class="pied">
+    Monde Java <strong>provisoire</strong> · données gardées dans ce navigateur uniquement ·
+    Java exécuté dans le navigateur grâce à <a href="https://cheerpj.com" rel="noopener">CheerpJ</a> (Built with CheerpJ, édition Community)
+  </footer>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
