@@ -53,12 +53,13 @@ function afficherQcm(exercice, conteneur, surReussite) {
       conclure(exercice, reussi, zone, exercice.explication, surReussite);
     },
   }, "Valider");
-  conteneur.append(
+  // même piège que plus bas : append() natif écrit "null", donc on filtre
+  conteneur.append(...[
     exercice.code ? blocCode(exercice.code) : null,
     el("div", { class: "choix" }, labels),
     el("div", { class: "actions" }, valider),
-    zone
-  );
+    zone,
+  ].filter(Boolean));
 }
 
 function afficherSortie(exercice, conteneur, surReussite) {
@@ -263,15 +264,17 @@ export function afficherEditeurJava(conteneur, { id, depart, entree, attendu, ma
     }, "Voir une solution"));
   }
 
-  conteneur.append(
+  // le append() natif écrit "null" en texte, d'où le filtre (notre el() les ignorait déjà)
+  const blocs = [
     code,
     champEntree ? el("label", { class: "muet" }, "Ce que tu tapes au clavier (une valeur par ligne) :") : null,
     champEntree,
     el("div", { class: "actions" }, boutons),
     etat,
     sortie,
-    zone
-  );
+    zone,
+  ];
+  conteneur.append(...blocs.filter(Boolean));
 }
 
 function afficherAtelier(exercice, conteneur, surReussite) {
