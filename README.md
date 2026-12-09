@@ -23,6 +23,8 @@ puis ouvrir <http://localhost:8000>.
 
 ## Statut
 
+**Strict minimum, hors plan.** Ce brouillon sert seulement d'entraînement ludique pour un ami de l'auteur. Ce n'est pas un début d'implémentation du jeu : on le garde minimal, sans architecture, et le vrai développement repartira de la conception (UML), pas d'ici.
+
 Brouillon : le monde, le mentor et l'habillage sont provisoires. Le jeu final est conçu dans le dépôt principal (dossier `Siteweb/syntaxe-et-sortileges`) ; ce dépôt public n'en est qu'une copie automatique du dossier `brouillon/`. Ne pas y commiter directement.
 
 Built with CheerpJ (édition Community, usage personnel et éducatif non commercial).
