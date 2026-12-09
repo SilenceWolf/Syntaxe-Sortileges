@@ -3,7 +3,12 @@
   Licence : Propriétaire — voir fichier LICENSE
 */
 
-/** Crée un élément : el("p", { class: "x", onclick: f }, "texte", autreElement). */
+/**
+ * Crée un élément : el("p", { class: "x", onclick: f }, "texte", autreElement).
+ *
+ * RÈGLE : html: injecte du HTML brut. On ne lui passe QUE du contenu écrit par nous (cours, explications).
+ * Jamais une valeur venue du joueur, d'un fichier importé ou de l'URL : pour ça, un enfant texte suffit.
+ */
 export function el(balise, attributs = {}, ...enfants) {
   const noeud = document.createElement(balise);
   for (const [cle, valeur] of Object.entries(attributs ?? {})) {

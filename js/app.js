@@ -24,6 +24,12 @@ function progressionChapitre(chapitre) {
   return { total, faits, pourcent: total ? Math.round((faits / total) * 100) : 0 };
 }
 
+// la CSP interdit les attributs style="" : on passe par le CSSOM, qui reste autorisé
+function largeur(noeud, pourcent) {
+  noeud.style.width = `${pourcent}%`;
+  return noeud;
+}
+
 function ecranCreationProfil() {
   const champ = el("input", { type: "text", maxlength: "30", placeholder: "Ton prénom ou pseudo", "aria-label": "Nom du profil", autofocus: true });
   const creer = () => {
@@ -59,7 +65,7 @@ function ecranAccueil() {
           el("span", { class: "num" }, `Chapitre ${chapitre.num}`),
           el("span", { class: "lieu" }, chapitre.lieu),
           el("span", { class: "sujet" }, chapitre.sujet),
-          el("div", { class: "barre", title: `${p.faits}/${p.total}` }, el("span", { style: `width:${p.pourcent}%` }))
+          el("div", { class: "barre", title: `${p.faits}/${p.total}` }, largeur(el("span"), p.pourcent))
         );
       })
     )
@@ -116,7 +122,14 @@ function ecranProfil() {
   const zone = el("div", {});
   const fichier = el("input", { type: "file", accept: "application/json", "aria-label": "Fichier de sauvegarde" });
   fichier.addEventListener("change", async () => {
-    const texte = await fichier.files[0]?.text();
+    const choisi = fichier.files[0];
+    if (!choisi) return;
+    // on refuse avant même de lire : une vraie sauvegarde pèse quelques dizaines de Ko
+    if (choisi.size > stockage.TAILLE_IMPORT_MAX) {
+      zone.textContent = "Fichier trop gros (1 Mo au maximum) : ce n'est pas une sauvegarde.";
+      return;
+    }
+    const texte = await choisi.text();
     if (!texte) return;
     if (!confirm("Remplacer toutes les données de ce navigateur par celles du fichier ?")) return;
     zone.textContent = stockage.importer(texte) ? "Import réussi." : "Ce fichier n'est pas une sauvegarde reconnue.";

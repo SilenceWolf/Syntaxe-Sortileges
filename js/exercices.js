@@ -194,7 +194,7 @@ function afficherParsons(exercice, conteneur, surReussite) {
 export function afficherEditeurJava(conteneur, { id, depart, entree, attendu, manuel, solution, explication, surReussite = () => {}, note = true }) {
   const zone = zoneRetour();
   const etat = el("p", { class: "etat-java", "aria-live": "polite" });
-  const code = el("textarea", { class: "code", spellcheck: "false", autocapitalize: "off", "aria-label": "Ton code Java" });
+  const code = el("textarea", { class: "code", maxlength: "20000", spellcheck: "false", autocapitalize: "off", "aria-label": "Ton code Java" });
   code.value = (id && codeSauve(id)) ?? depart;
   tabulationEnEspaces(code);
   let minuteur;

@@ -16,13 +16,39 @@
 
 const CHARGEUR = "https://cjrtnc.leaningtech.com/5.0/loader.js";
 const DOSSIER = "/files/";
+// démarrer Java la première fois télécharge la JVM : ça peut prendre longtemps, on laisse 2 minutes
 const DELAI_MAX_MS = 120000;
+// un programme d'exercice tient en quelques secondes ; au-delà, c'est une boucle infinie
+const DELAI_EXECUTION_MS = 30000;
+const SORTIE_LIGNES_MAX = 200;
+const SORTIE_OCTETS_MAX = 64 * 1024;
+const MARQUE_TRONQUEE = "\n… sortie tronquée (200 lignes ou 64 Ko au maximum)";
 const LANCEUR = "Lanceur__";
 const ATTENTE_FENETRE_MS = 4000;
 
 let demarrage = null;
 let ecranCree = false;
 let occupe = false;
+let surveillance = null;
+
+// CheerpJ écrit directement dans #console, sans passer par nous : on surveille ce qu'il ajoute
+// et on coupe au-delà du plafond, pour qu'une boucle infinie ne fasse pas exploser la page.
+function plafonnerSortie(console) {
+  if (surveillance) return;
+  surveillance = new MutationObserver(() => {
+    const texte = console.textContent;
+    if (texte.endsWith(MARQUE_TRONQUEE)) return;
+    if (texte.includes(MARQUE_TRONQUEE)) {
+      // déjà coupée : on jette ce que CheerpJ a ajouté après la marque
+      console.textContent = texte.slice(0, texte.indexOf(MARQUE_TRONQUEE)) + MARQUE_TRONQUEE;
+      return;
+    }
+    const lignes = texte.split("\n");
+    if (lignes.length <= SORTIE_LIGNES_MAX && texte.length <= SORTIE_OCTETS_MAX) return;
+    console.textContent = lignes.slice(0, SORTIE_LIGNES_MAX).join("\n").slice(0, SORTIE_OCTETS_MAX) + MARQUE_TRONQUEE;
+  });
+  surveillance.observe(console, { childList: true, characterData: true, subtree: true });
+}
 
 function chargerScript(url) {
   return new Promise((resoudre, rejeter) => {
@@ -98,6 +124,7 @@ export async function executer(source, { entree = "", conteneur, surEtat = () =>
   occupe = true;
   try {
     const console = brancherSortie(conteneur);
+    plafonnerSortie(console);
     surEtat(javaDemarre() ? "Préparation…" : "Premier lancement : chargement de Java (quelques dizaines de secondes, une seule fois)…");
     await avecDelai(demarrerJava(), DELAI_MAX_MS, "Java n'a pas démarré à temps. Recharge la page et réessaie.");
 
@@ -135,8 +162,8 @@ export async function executer(source, { entree = "", conteneur, surEtat = () =>
     }
     const codeExecution = await avecDelai(
       window.cheerpjRunMain(LANCEUR, DOSSIER),
-      DELAI_MAX_MS,
-      "Le programme tourne depuis trop longtemps (boucle infinie ?). Recharge la page."
+      DELAI_EXECUTION_MS,
+      "Ton programme tourne depuis plus de 30 secondes : sûrement une boucle qui ne s'arrête jamais. Recharge la page pour l'arrêter, puis vérifie la condition de ta boucle."
     );
     return { etape: "execution", code: codeExecution, sortie: console.textContent };
   } finally {
